@@ -1,0 +1,299 @@
+<header class="top"><div class="topbar">
+ <img class="logo" src="/levy-white.png" alt="Levy">
+ <div class="ttl"><h1>General Sales Overview</h1><div class="sub" id="evt"></div></div>
+ <div class="topacts">
+  <button class="ghost" id="evOpen" type="button">Saved Events</button>
+  <button class="ghost" id="evSave" type="button">Save Event</button>
+  <label id="navLoad" class="pri" for="fi">+ Load Files</label>
+  <details class="acct" id="acct"><summary aria-label="Account and settings"><span id="acctIni">?</span></summary><div class="acctmenu">
+   <div class="who" id="acctMail"></div><div class="small mut" id="syncMsg">Settings are shared with your team</div>
+   <div class="fld">Appearance<span class="seg" id="thm"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></span></div>
+   <button type="button" onclick="window.print()">Print This View</button>
+   <button type="button" id="signOut">Sign Out</button></div></details>
+ </div></div>
+ <nav aria-label="Reports"><div class="tabs" id="tabs"><button data-tab="analytics" class=on>Sales Analytics</button><button data-tab="flash">Internal Flash</button><button data-tab="clientreport">Client Report</button><button data-tab="commission">Commission Estimate</button><button data-tab="commissionschedule">Commission Schedule</button><button data-tab="reportbuilder">Report Builder</button><button data-tab="msr" tabindex="-1">msr</button><button data-tab="inp" tabindex="-1">inp</button><button data-tab="chk" tabindex="-1">chk <span id=chkN></span></button><button data-tab="rc" tabindex="-1">rc</button><button data-tab="locations" tabindex="-1">locations</button><button data-tab="data" tabindex="-1">data</button><button data-tab="aud" tabindex="-1">aud</button></div></nav></header>
+<div hidden><button id="navEdit"></button><button id="navCopy"></button><button id="navCsv"></button><button id="navSave"></button></div>
+<div class="mainwrap"><div class="wrap">
+<div id="gate" class="card gate" style="display: none;">
+ <h2>Step 1 · The event</h2>
+ <div class="msrstep" id="gMsrBox"><div class="cardh" style="margin:0 0 6px"><h3 style="margin:0">Start with your MSR <span class="hint">prior or current month · drop it here or upload · optional</span></h3><label class="filepick-label alt sm" id="gMsrBtn" for="gMsrFi">Upload MSR…</label><input type="file" id="gMsrFi" class="filepick" accept=".xlsm,.xlsx,.xlsb"></div>
+  <div id="gMsrInfo" class="small mut">Drop the location’s MSR (.xlsm) here. The tool reads only the <b>structure</b> of its INPUT tab — the blocks, rows and order the close should fill — plus the entities and cost centers behind them, then asks about each block. Values in the MSR aren’t used. It’s kept with the close for audit and nothing is written back to it.</div>
+  <div id="gQ"></div></div>
+ <p class="small mut">Tell the tool which event you’re closing. The <b>event date</b> is the business date — sales after midnight (up to the cutoff) count to the night before.</p>
+ <table class="gtab2"><tbody>
+  <tr><td>Location code</td><td><input id="gLoc" class="req" type="text" placeholder="SAP entity, e.g. RBOWL"> <div class="hint" id="gEnt" style="margin-top:3px"></div></td></tr>
+  <tr><td>Event name</td><td><input id="gEvent" class="req" type="text" placeholder="e.g. Golden Knights vs Kings"></td></tr>
+  <tr><td>Event date</td><td><input id="gDate" class="req" type="date"></td></tr>
+  <tr><td>Event type <span class="hint">optional</span></td><td><input id="gType" type="text" list="gTypes" placeholder="e.g. NHL regular season, concert"><datalist id="gTypes"></datalist></td></tr>
+  <tr><td>Total attendance <span class="hint">optional</span></td><td><input id="gAtt" type="number" min="0" step="1" placeholder="Scanned attendance, for per caps"></td></tr>
+  <tr><td>Suites attendance <span class="hint">optional</span></td><td><input id="gAttS" type="number" min="0" step="1" placeholder="Suite holders and guests"></td></tr>
+  <tr id="gAttXRow" style="display:none"><td>Other attendance <span class="hint">rows in your MSR</span></td><td id="gAttX"></td></tr>
+  <tr><td>Venue time zone</td><td><select id="gTz"><option value="America/Los_Angeles">Pacific</option><option value="America/Phoenix">Arizona</option><option value="America/Denver">Mountain</option><option value="America/Chicago">Central</option><option value="America/New_York">Eastern</option><option value="Pacific/Honolulu">Hawaii</option><option value="America/Anchorage">Alaska</option></select></td></tr>
+  <tr><td>Business-day cutoff</td><td><select id="gCut"><option value="0">Midnight</option><option value="1">1:00 AM</option><option value="2">2:00 AM</option><option value="3">3:00 AM</option><option value="4">4:00 AM</option><option value="5">5:00 AM</option><option value="6">6:00 AM</option></select> <span class="hint">sales before this hour count to the prior day</span></td></tr>
+  <tr><td>Sales tax account</td><td><select id="gTax"><option value="">— pick the state —</option></select> <span class="hint">remembered for the location</span></td></tr>
+  <tr><td>Sales tax rate <span class="hint">optional</span></td><td><input id="gRate" type="number" min="0" max="20" step="0.001" placeholder="e.g. 11 — for the MSR Input tax check" style="width:300px"> <span class="hint">%</span></td></tr>
+  <tr><td>Cashless venue</td><td><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="gCash" checked="" style="width:auto"> Yes — flag any cash tender for a reason <span class="hint">(turning this off is logged)</span></label></td></tr>
+  <tr><td>Prepared by</td><td><input id="gBy" class="req" type="text" placeholder="Your full name"></td></tr>
+ </tbody></table>
+ <div class="row" style="margin-top:14px"><button class="b" id="gGo" disabled="">Continue to file upload</button><button class="b alt" id="gX" style="display:none">Cancel</button><span class="small" id="gMsg">Location, event name, date and your name are needed.</span></div>
+</div>
+
+<div class="start">
+<section class="overview-setup card" id="overviewSetup">
+ <h2>Event Setup</h2>
+ <div class="overview-settings">
+  <label>Event Name <span class="hint">optional</span><input id="ovEvent" type="text" placeholder="e.g. UCLA vs Illinois"></label>
+  <label>Report Date <span class="hint">needed for reports</span><input id="ovDate" type="date"></label>
+  <label>Venue / Location <span class="hint">optional</span><input id="ovLocation" type="text" placeholder="e.g. Rose Bowl"></label>
+ </div>
+ <details class="more"><summary>Event Classification</summary><div id="eventClassifications"><div class="small mut">Load a VenueNext F&amp;B export to classify events. The report will use the event name attached to sales rather than assuming the posting date is the event.</div></div></details>
+ <details class="more"><summary>Time Zone, Cutoff and Minor POS Days</summary>
+  <div class="overview-settings two">
+  <label>Venue Time Zone<select id="ovTz"><option value="America/Los_Angeles">Pacific</option><option value="America/Phoenix">Arizona</option><option value="America/Denver">Mountain</option><option value="America/Chicago">Central</option><option value="America/New_York">Eastern</option><option value="Pacific/Honolulu">Hawaii</option><option value="America/Anchorage">Alaska</option></select></label>
+  <label>Business-Day Cutoff<select id="ovCut"><option value="0">Midnight</option><option value="1">1:00 AM</option><option value="2">2:00 AM</option><option value="3">3:00 AM</option><option value="4">4:00 AM</option><option value="5">5:00 AM</option><option value="6">6:00 AM</option></select></label>
+  </div>
+  <div class="overview-pos-roll"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:700"><input id="ovPosRoll" type="checkbox" style="width:auto"> Consolidate minor POS days</label><span class="hint">Moves small timestamped POS days to the nearest major/selected event date. ERL/catering and dated VisioLab tabs stay fixed.</span></div><div style="display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-top:8px"><label>Minor-day threshold <span class="hint">net sales</span><input id="ovPosRollThreshold" type="number" min="0" step="100" placeholder="10000"></label><label>Maximum gap <span class="hint">calendar days</span><input id="ovPosRollGap" type="number" min="0" max="7" step="1" placeholder="2"></label><span id="ovPosRollNote" class="small mut">Off — no POS dates will be reassigned.</span></div></div>
+  <p class="small mut">Timestamped exports are assigned to business dates using the time zone and cutoff. The report date does not assign undated files; those stay unassigned and are left out of the report until a matching dated export is loaded.</p>
+ </details>
+</section>
+
+<div class="dropbar" id="drop">
+ <svg class="dropic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+ <b>Drop Event Exports Here</b>
+ <label class="browse" id="browse" for="fi">Choose Files</label><input type="file" id="fi" class="filepick" multiple="" accept=".zip,.csv,.xlsx,.xlsm,.xlsb,.xls,.pdf,.txt,.docx">
+ <span class="dstatus" id="dstatus" role="status">Files are read in your browser. They are only uploaded if you save the event.</span>
+ <div class="schips"><span class="schip" id="c-zip">F&amp;B Exports zip</span><span class="schip" id="c-lines">Line items</span><span class="schip" id="c-pay">Payments</span><span class="schip" id="c-ord">Orders</span><span class="schip" id="c-vl">VisioLab</span><span class="schip" id="c-sq">Square</span><span class="schip" id="c-jwo">Amazon JWO</span><span class="schip" id="c-sms">SMS 2.0</span><span class="schip" id="c-smsfr">SMS reports</span><span class="schip" id="c-gs">Reserve</span><span class="schip" id="c-msr">MSR</span><span class="schip" id="c-doc">Supporting docs</span></div>
+</div>
+</div>
+<div id="warnBar"></div>
+<div id="waitMsg" class="empty" style="">Drop the event exports in the bar above to build the sales overview.</div>
+
+<div id="main" style="display: block;">
+
+<section class="tab tabhide" data-tab="msr">
+ <h2 class="sec">Event Overview</h2>
+ <div id="verdict"></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><div class="cardh"><h3>Sales by category <span class="hint" id="msrHint"></span></h3><button class="b alt sm cpy noprint" data-copy="cat">Copy</button></div>
+  <div class="scroll" style="max-height:none"><table id="tCat"></table></div>
+  <p class="small mut" style="margin:8px 0 0">Sales are pre-tax and after discounts, include service charge, and leave out refunded lines and voided orders. Click <b>Unmapped</b> to download those items so concessions can fix them at the POS; code them meanwhile on Data &amp; Mapping. Each line posts gross to its SAP sales account and discounts to its DISC account. Adjustments are the ones entered on Checks &amp; Close.</p></div>
+ <div class="grid2">
+  <div class="card"><div class="cardh"><h3>Below the line &amp; tie-out</h3><button class="b alt sm cpy noprint" data-copy="btl">Copy</button></div><div class="scroll" style="max-height:none"><table id="tBtl"></table></div><div id="tieNote" class="small mut" style="margin-top:8px"></div><div id="unpaidBox" class="unpaidbox" style="display:none" title="Download just these orders"></div><h3 style="margin-top:16px">Over/(Short) by POS</h3><div class="scroll" style="max-height:none"><table id="tOS"></table></div></div>
+  <div class="card"><div class="cardh"><h3>Tenders</h3><button class="b alt sm cpy noprint" data-copy="tnd">Copy</button></div><div class="scroll" style="max-height:none"><table id="tTnd"></table></div><div id="tndNote" class="small mut" style="margin-top:8px"></div></div>
+ </div>
+ <div class="card" id="smsCard" style="display:none"><div class="cardh"><h3>Suites SMS 2.0 detail <span class="hint" id="smsHint"></span></h3></div><div class="scroll" style="max-height:none"><table id="tSmsFr"></table></div><div class="small mut" style="margin-top:8px">From the SMS 2.0 Financial Reports zip (optional). Click a line to download its rows.</div></div>
+ <div class="card" id="gsCard" style="display:none"><div class="cardh"><h3>Group sales <span class="hint" id="gsHint"></span></h3><button class="b alt sm noprint" id="gsAll">Export all BEOs</button></div><div class="scroll" style="max-height:none"><table id="tGS"></table></div><div id="gsNote" class="small mut" style="margin-top:8px"></div></div>
+ <div class="card"><div class="cardh"><h3>Discounts</h3><button class="b alt sm cpy noprint" data-copy="disc">Copy</button></div><div class="scroll" style="max-height:360px"><table id="tDisc"></table></div><div id="discNote" class="small mut" style="margin-top:8px"></div></div>
+ <div class="card"><div class="cardh"><h3>MSR posting <span class="hint">by SAP cost center and account</span></h3><button class="b alt sm cpy noprint" data-copy="post">Copy</button></div><div class="scroll" style="max-height:560px"><table id="tPost"></table></div><div id="postNote" class="small mut" style="margin-top:8px"></div></div>
+ <details class="card howto" id="howTo"><summary>How to close an event</summary>
+ <ol class="small">
+  <li><b>Start with your MSR</b> (prior or current month). The tool fills the location, tax and the month’s events from it and asks only what it can’t answer.</li>
+  <li><b>Enter the event.</b> Location, event name, business date and your name. Attendance is optional — add it for per caps.</li>
+  <li><b>Drop the VenueNext F&amp;B Exports zip</b> as downloaded. The tool reads the line items, payments and orders, and keeps the whole zip inside this file. Venues with VisioLab self-checkout stores drop the <b>VisioLab Sales Export</b> for the event date too — the POS systems are combined and tied out separately. Suites drop the VenueNext <b>SMS 2.0 Sales Audit</b> zip for the event day (and, optionally, its <b>Financial Reports</b> zip for order, suite, payment, void and comp detail); group sales drop the month’s Reserve <b>ERL</b> and <b>S&amp;S Revenue Ledger</b>. For Square stands, drop the <b>Item Sales</b> detail and the <b>Sales Summary</b> with <b>Group by Location</b> for the event date; the plain Sales Summary is optional (it adds the tender split). An export window wider than the event is fine — sales on other business dates are left out and listed. You can also add supporting documents (deposit summary, cash count sheet, settlement report); they’re kept and fingerprinted, not read.</li>
+  <li><b>Drop the location’s MSR</b> (optional, once a month). The tool reads its INPUT layout, entity, tax rate and cost centers, shows this close in the MSR’s own rows on MSR Input, and compares with anything already keyed for the date.</li>
+  <li><b>Map the POS categories and cost centers.</b> On Data &amp; Mapping, every POS category with sales needs an MSR line (most map automatically from the GL code the POS carries). On Revenue Centers, every stand gets an SAP cost center — confirm the suggestions once. Voucher and token tenders map to a balance sheet account (default 219303 Gift Certificates, 2125). All of it is remembered for this location on this computer.</li>
+  <li><b>Work the checks</b> on Checks &amp; Close. Red items stop the close; amber items need a short reason, which goes into the audit trail. <b>Export to Excel</b> on a check pulls the transactions behind it. Enter any adjustment against an MSR-flagged SAP account, with its reason.</li>
+  <li><b>MSR Input.</b> The event as one INPUT column — a block per contractual area and POS, in a fixed row layout for the location — to paste into the day’s column. Stands move between blocks on Revenue Centers.</li>
+  <li><b>Close the event.</b> The figures lock and the tool saves the file — name it <b>LOC_EventClose_YYYYMMDD_Closed</b> and file it in the location’s close-out folder. Key the MSR from <b>MSR Input</b> (<b>Copy event column</b> pastes straight into the day’s column).</li>
+  <li><b>Review.</b> A second person opens the saved file. It re-reads the kept source files, re-runs the close and confirms the figures match before the reviewer can approve. Save again — the file name ends in <b>_Approved</b>.</li>
+ </ol>
+ <dl><dt>Net sales</dt><dd>Line item pre-tax amount plus promotion discount (stored negative), for orders in a completed state.</dd>
+ <dt>Cost centers</dt><dd>Each revenue center maps to an SAP cost center of the location’s entity (and its premium entity). The department follows the cost center: premium entities, suites, clubs, catering and dining are Premium.</dd>
+ <dt>Vouchers &amp; tokens</dt><dd>Tenders, not discounts. Sales stay at full price; the tender posts to the balance sheet.</dd>
+ <dt>Cash</dt><dd>Venues are cashless unless Step 1 says otherwise; any cash tender then needs a reason.</dd>
+ <dt>Tie-out</dt><dd>Net sales + non-F&amp;B items + service charges + tax + tips, against settled payments net of refunds. Passes within the greater of $1 or 0.05%.</dd>
+ <dt>Integrity</dt><dd>Each source file gets a SHA-256 fingerprint when it’s loaded. A saved file re-checks the fingerprints and re-runs the figures from the kept source every time it opens.</dd></dl>
+ </details>
+</section>
+
+<section class="tab tabhide" data-tab="inp">
+ <h2 class="sec">MSR Input</h2>
+ <div class="card" id="inpStd"><div class="cardh"><h3>Event column <span class="hint" id="inpHint"></span></h3><button class="b alt sm noprint" id="inpCopy">Copy event column</button><button class="b alt sm noprint" id="inpCopyL">Copy with labels</button><button class="b alt sm noprint" id="inpXl">Export to Excel</button><button class="b alt sm noprint" id="inpReset" title="Re-order the blocks by the standard rule">Reset layout</button></div>
+  <div class="scroll" style="max-height:760px"><table id="tInp"></table></div><div class="small mut" id="inpNote" style="margin-top:8px"></div></div>
+ <div class="card" id="msrCard" style="display:none"><div class="cardh"><h3>MSR Input <span class="hint" id="msrHint2"></span></h3><button class="b alt sm noprint" id="msrCopy">Copy for the MSR</button><button class="b alt sm noprint" id="msrXl">Export to Excel</button></div><div class="scroll" style="max-height:760px"><table id="tMsr"></table></div><div class="small mut" id="msrNote" style="margin-top:8px"></div></div>
+</section>
+
+<section class="tab tabhide" data-tab="chk">
+ <h2 class="sec">Checks &amp; Close</h2>
+ <div id="lockMsg"></div>
+ <div class="card"><h3>Data checks <span class="hint">red stops the close · amber needs a reason</span></h3><div id="dqList"></div></div>
+ <div class="card"><h3>Adjustments <span class="hint">anything the MSR needs that the POS doesn’t have — every line needs a reason</span></h3>
+  <div class="adjrow noprint" id="adjForm">
+   <div><label>SAP account <span class="hint">MSR-flagged</span></label><select id="aAcct"></select></div>
+   <div><label>Cost center</label><select id="aCC"></select></div>
+   <div><label>Amount</label><input id="aAmt" type="number" step="0.01" placeholder="-125.00"></div>
+   <div><label>Reason</label><input id="aWhy" type="text" placeholder="e.g. Offline sales at Stand 112 not synced — per stand sheet"></div>
+   <div><button class="b" id="aAdd">Add</button></div>
+  </div>
+  <div class="scroll" style="max-height:none;margin-top:10px"><table id="tAdj"></table></div></div>
+ <div class="card" id="closeCard"></div>
+</section>
+
+<section class="tab tabhide" data-tab="rc">
+ <h2 class="sec">Revenue Centers</h2>
+ <div class="card"><div class="cardh"><h3>Net sales by revenue center <span class="hint">each stand gets an SAP cost center · over/(short) is its tenders minus sales, service charge, tax and tips</span></h3><span id="rcHead"></span><button class="b alt sm noprint" id="rcXl" title="Download every revenue center with dropdowns for cost center and MSR block">Export mapping</button><label class="filepick-label alt sm noprint" id="rcImp" for="rcFi" title="Upload an edited mapping file">Import mapping</label><input type="file" id="rcFi" class="filepick" accept=".xlsx,.xlsb"><button class="b alt sm cpy noprint" data-copy="rc">Copy</button></div>
+  <div class="scroll" style="max-height:640px"><table id="tRc"></table></div></div>
+</section>
+
+<section class="tab tabhide" data-tab="commission">
+ <h2 class="sec">Commission Estimate</h2>
+ <div class="card">
+  <div class="cardh"><h3>Commission assumptions</h3><div class="comm-actions"><button class="b alt sm noprint" id="commReset">Reset defaults</button><button class="b alt sm noprint" id="commAdd">Add group</button></div></div>
+  <div class="comm-settings">
+   <label>Concessions CC fee estimate %<input id="commCcRateConcessions" type="number" min="0" step="0.01" value="3"></label>
+   <label>Pavilion CC fee estimate %<input id="commCcRatePavilion" type="number" min="0" step="0.01" value="3"></label>
+   <label>Other CC fee estimate %<input id="commCcRateOther" type="number" min="0" step="0.01" value="3"></label>
+   <label>Commission date<input id="commDate" type="date" readonly=""></label>
+   <label>Commissionable sales formula<input value="Net of tax − sub expense − allocated CC fees" readonly=""></label>
+  </div>
+ <div class="comm-note" style="margin-top:12px">The F&amp;B export is routed using the POS consolidation logic: major/minor/Field Club concessions stay in Concessions; Blue Moon, Loge, Club and Suites route to Pavilion. Subcontractor sales default to a 60% estimated expense and 40% commission on the remaining net sales. Wine Garden alcohol, Field Club alcohol and other Concessions alcohol are separated from Concessions food and NA beverage. Retail ERL is marked commissionable, but its rate is left editable because no Retail rate was provided. Discount / Building is excluded. Tender reports never add to sales, category totals or Sales Analytics: Square Sales Summary processing fees feed Concessions directly; Batch Summary and end-of-day batch totals supply the card tender bases for the editable fee rates. Other tender totals are audit-only and are excluded from CC fee calculations. On a catering date without matching Concessions batch or Square fee data, Concessions Catering uses its net sales times the configured Concessions CC rate as an estimate. Catering sales continue to come only from the Retail ERL. Batch dates remain assignable by batch/date group.</div>
+ </div>
+ <div class="card" id="batchCard"><div class="cardh"><h3>Credit-card batch totals <span class="hint">tender support only — never sales</span></h3></div>
+  <p class="small mut">The tool uses only rows marked <b>Credit Card</b> and defaults to the report’s <b>Business Date</b>. If a batch needs to be assigned to another business date, change only that batch/date group below; all other groups continue using their reported Business Date.</p>
+  <div class="scroll" style="max-height:420px"><table class="comm-table" id="tBatch"></table></div>
+ </div>
+ <div class="card"><div class="cardh"><h3>All-inclusive allocations <span class="hint">editable by business date</span></h3></div>
+  <div class="scroll" style="max-height:none"><table class="comm-table" id="tAllInclusive"></table></div>
+  <div class="comm-note" id="aiNote" style="margin-top:10px"></div>
+ </div>
+ <div class="card"><div class="cardh"><h3>Customizable commission groups</h3><span class="comm-muted">Rules are evaluated top to bottom; first matching rule wins. Blank match text is the fallback.</span></div>
+  <div class="scroll" style="max-height:520px"><table class="comm-table" id="tCommRules"></table></div>
+ </div>
+ <div class="card"><div class="cardh"><h3>Manual sales mapping overrides <span class="hint">reusable report classifications</span></h3><button class="b alt sm noprint" id="reportMapAdd">Add manual mapping</button></div>
+  <p class="small mut">Use this when a stand, item, POS category, or ERL description is classified incorrectly. The match searches the source, mapped area, raw stand, category and item text. Overrides are evaluated before the automatic rules and do not change the original POS data.</p>
+  <div class="scroll" style="max-height:520px"><table class="comm-table" id="tReportOverrides"></table></div>
+ </div>
+ <div class="card"><div class="cardh"><h3>Estimated commission by event area <span class="hint" id="commHint"></span></h3><button class="b alt sm cpy noprint" data-copy="commission">Copy</button></div>
+  <div class="scroll" style="max-height:none"><table id="tCommission"></table></div>
+  <div class="comm-note" id="commNote" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<section class="tab tabhide" data-tab="flash">
+ <h2 class="sec noprint">Internal Flash</h2>
+ <div class="report-page-actions noprint"><div><span class="small mut">Internal Flash date</span><input id="flashReportDate" type="date"></div><div class="report-page-actions-buttons"><button class="b alt sm" id="flashPdf">Download fillable PDF</button><button class="b sm" id="flashPrint">Print Internal Flash</button></div></div>
+ <div class="report-page" id="internalFlashPage"><div class="client-report-empty">Load sales reports and select an event date to build the Internal Flash.</div></div>
+</section>
+
+<section class="tab tabhide" data-tab="clientreport">
+ <h2 class="sec noprint">Client Report</h2>
+ <div class="client-report-actions noprint"><div class="report-date-control"><span class="small mut">Client report scope</span><select id="clientReportScope"><option value="event">Event date</option><option value="month">Calendar month</option></select></div><div class="report-date-control" id="clientEventDateControl"><span class="small mut">Client report date</span><input id="clientReportDate" type="date"></div><div class="report-date-control" id="clientMonthControl" style="display:none"><span class="small mut">Client report month</span><input id="clientReportMonth" type="month"></div><div class="client-report-view-actions"><span class="small mut">View:</span><button class="b alt sm client-view-btn" data-client-mode="all">Combined</button><button class="b alt sm client-view-btn" data-client-mode="concessions">Concessions only</button><button class="b alt sm client-view-btn" data-client-mode="pavilion">Pavilion only</button></div><div class="client-report-print-actions"><span class="small mut">Print:</span><button class="b alt sm" id="clientPrint">Combined</button><button class="b alt sm" id="clientPrintConcessions">Concessions</button><button class="b alt sm" id="clientPrintPavilion">Pavilion</button><button class="b alt sm" id="clientCombinedPosExport">Download combined concessions POS</button></div></div>
+ <div class="client-report" id="clientReport">
+  <div class="client-report-empty">Load sales reports and select an event date to build the client report.</div>
+ </div>
+</section>
+
+<section class="tab tabhide" data-tab="commissionschedule">
+ <h2 class="sec noprint">Commission Schedule</h2>
+ <div class="commission-schedule-actions noprint"><div class="controls"><label>Schedule area<select id="scheduleArea"><option value="BOTH">RBOWL + RBOWP</option><option value="RBOWL">RBOWL — Concessions</option><option value="RBOWP">RBOWP — Pavilion</option></select></label><label>Scope<select id="scheduleScope"><option value="event">Event date</option><option value="month">Calendar month</option></select></label><label id="scheduleDateControl">Event date<input id="scheduleDate" type="date"></label><label id="scheduleMonthControl" style="display:none">Month<input id="scheduleMonth" type="month"></label></div><button class="b sm" id="schedulePrint">Print Commission Schedule</button></div>
+ <div class="commission-schedule-page" id="commissionSchedule"><div class="client-report-empty">Load sales reports and select an event date to build the commission schedule.</div></div>
+</section>
+
+<section class="tab" data-tab="analytics">
+ <div class="titlerow"><h2 class="sec">Sales Analytics</h2><div class="acts"><select id="anPrintArea" class="noprint" title="Sales Analytics area filter"><option value="All">Combined</option><option value="Concessions">Concessions only</option><option value="Pavilion">Pavilion only</option></select><button class="b alt sm noprint" id="anPrint">Print Sales Analytics</button><button class="b alt sm noprint" id="anFillablePdf">Download Fillable PDF</button></div></div>
+ <div class="an-print-heading" aria-hidden="true"><div class="an-print-brand">LEVY</div><h1 id="anPrintTitle">General sales overview Internal Flash</h1><div id="anPrintEvent"></div></div>
+ <div class="card">
+  <div class="anfilters">
+   <div class="an-date-controls"><label>Event date override<input id="anEventDate" type="date"></label><label>Date range start<input id="anRangeStart" type="date"></label><label>Date range end<input id="anRangeEnd" type="date"></label><button class="b alt sm noprint" id="anClearDates" type="button">Clear date filters</button></div><span class="small mut an-report-date-scope" id="anReportDateScope">Select an event date or date range.</span>
+   <label>POS / source<select id="anSource"></select></label>
+   <label>Location<select id="anLocation"></select></label>
+   <label>Category<select id="anCategory"></select></label>
+   <button class="b alt sm noprint" id="anExport">Export filtered sales CSV</button>
+  </div>
+  <div class="an-scope" id="anScope"></div>
+ </div>
+ <div class="kpis an-dashboard-printable" id="anKpis"></div>
+ <div class="card an-dashboard-printable">
+  <div class="an-cardh"><h3>Daily net sales</h3><span class="hint">The date is the business date used by the close-out.</span></div>
+  <div class="an-chart" id="anTrend"></div>
+ </div>
+ <div id="anReportInputs" class="card"><div class="cardh"><h3>Event operating inputs</h3></div><div class="small mut">Select an event business date to enter attendance, projected sales and labor.</div></div>
+ <div id="anPerCap" class="card"></div>
+ <div id="anAreaNotes" class="card"></div>
+ <div id="anAllInclusive" class="card" style="display: none;"></div>
+ <div id="anPartnerDiscountCard" class="card" style="display: none;"></div>
+ <div id="anUnmappedCard" class="card" style="display: none;"></div>
+ <div id="analytics"><div class="empty">Load POS reports to see the reusable sales dashboard.</div></div>
+ <div class="card an-dashboard-printable" id="anTimeOfDayCard">
+  <div class="an-cardh"><h3>Sales by created time</h3><span class="hint">Uses transaction created time to identify activity lulls</span></div>
+  <div id="anTimeOfDay" class="an-time-chart"></div>
+ </div>
+ <div class="card an-dashboard-printable" id="anTimeDetailCard">
+  <div class="an-cardh"><h3>Food item activity by created time</h3><span class="hint">Uses only items categorized as Food in the source reports</span></div>
+  <div class="an-time-detail-controls noprint"><label>Detail scope<select id="anTimeDetailMode"><option value="food">Food items only</option><option value="all">All item categories</option></select></label></div>
+  <div class="scroll an-table"><table id="anTimeDetail"></table></div>
+ </div>
+ <div class="card an-dashboard-printable" id="anHalfHourCard">
+  <div class="an-cardh"><h3 id="anHalfHourTitle">Food &amp; NA beverage items · All locations</h3><span class="hint">Like food and NA beverage items are combined by location and shown as units sold</span><span class="row noprint" style="gap:6px"><button class="b alt sm" id="anFoodOpsPrint">Print Chef Food Analytics</button><button class="b alt sm" id="anChefExcel">Download Chef Analytics Excel</button><button class="b alt sm" id="anChefLocations">Edit locations</button></span></div>
+  <div class="an-time-detail-controls noprint"><label>Chef export locations<details id="anChefLocationMenu" class="an-chef-location-menu"><summary id="anChefLocationSummary">All locations</summary><div id="anChefLocationOptions" class="an-chef-location-options"></div></details></label><label>Location<select id="anHalfLocation"></select></label><label>Item<select id="anHalfItem"></select></label></div>
+  <div id="anHalfHourChart" class="an-half-chart"></div>
+ </div>
+ <div id="anFoodOpsPrintReport" class="food-ops-print-report"></div>
+ <div class="grid2 an-dashboard-printable">
+  <div class="card"><div class="an-cardh"><h3>Sales by category</h3><span class="hint">Filtered net sales</span></div><div class="an-bars" id="anCategories"></div></div>
+  <div class="card"><div class="an-cardh"><h3>Sales by club / concession area</h3><span class="hint">Filtered net sales</span></div><div class="an-bars" id="anLocations"></div></div>
+ </div>
+ <div class="grid2 an-dashboard-printable">
+  <div class="card"><div class="an-cardh"><h3>Daily detail</h3><span class="hint">Exact totals behind the chart</span></div><div class="scroll an-table"><table id="anDailyTable"></table></div></div>
+  <div class="card"><div class="an-cardh"><h3>Top items</h3><span class="hint">Highest net sales in the filtered scope</span></div><div class="scroll an-table"><table id="anTopItems"></table></div></div>
+ </div>
+ <details class="card noprint an-customizer" id="anCustomizer"><summary>Customize the Fillable PDF</summary>
+  
+  <div class="small mut" style="margin:4px 0 10px">These settings control the internal Sales Analytics fillable PDF. The client-facing commission report is unchanged.</div>
+  <div id="anLayoutCards" class="an-layout-cards"><div class="an-layout-card" data-an-layout="overview"><button type="button" class="an-layout-remove" data-an-remove="" title="Remove this section">×</button><div class="an-layout-title">1. High-level event overview</div><input type="text" data-an-label="" value="High-level event overview" aria-label="Section title"><div class="an-layout-actions"><button type="button" class="b alt sm" data-an-up="" disabled="">↑ Move up</button><button type="button" class="b alt sm" data-an-down="">↓ Move down</button></div></div><div class="an-layout-card" data-an-layout="attendance"><button type="button" class="an-layout-remove" data-an-remove="" title="Remove this section">×</button><div class="an-layout-title">2. Projected vs actual attendance + Net / cap</div><input type="text" data-an-label="" value="Projected vs actual attendance + Net / cap" aria-label="Section title"><div class="an-layout-actions"><button type="button" class="b alt sm" data-an-up="">↑ Move up</button><button type="button" class="b alt sm" data-an-down="">↓ Move down</button></div></div><div class="an-layout-card" data-an-layout="sales"><button type="button" class="an-layout-remove" data-an-remove="" title="Remove this section">×</button><div class="an-layout-title">3. Projected vs actual sales</div><input type="text" data-an-label="" value="Projected vs actual sales" aria-label="Section title"><div class="an-layout-actions"><button type="button" class="b alt sm" data-an-up="">↑ Move up</button><button type="button" class="b alt sm" data-an-down="">↓ Move down</button></div></div><div class="an-layout-card" data-an-layout="labor"><button type="button" class="an-layout-remove" data-an-remove="" title="Remove this section">×</button><div class="an-layout-title">4. Projected vs actual labor</div><input type="text" data-an-label="" value="Projected vs actual labor" aria-label="Section title"><div class="an-layout-actions"><button type="button" class="b alt sm" data-an-up="">↑ Move up</button><button type="button" class="b alt sm" data-an-down="">↓ Move down</button></div></div><div class="an-layout-card" data-an-layout="summary"><button type="button" class="an-layout-remove" data-an-remove="" title="Remove this section">×</button><div class="an-layout-title">5. Sales summary</div><input type="text" data-an-label="" value="Sales summary" aria-label="Section title"><div class="an-layout-actions"><button type="button" class="b alt sm" data-an-up="">↑ Move up</button><button type="button" class="b alt sm" data-an-down="">↓ Move down</button></div></div><div class="an-layout-card" data-an-layout="topItem"><button type="button" class="an-layout-remove" data-an-remove="" title="Remove this section">×</button><div class="an-layout-title">6. Top selling item by area</div><input type="text" data-an-label="" value="Top selling item by area" aria-label="Section title"><div class="an-layout-actions"><button type="button" class="b alt sm" data-an-up="">↑ Move up</button><button type="button" class="b alt sm" data-an-down="">↓ Move down</button></div></div><div class="an-layout-card" data-an-layout="notes"><button type="button" class="an-layout-remove" data-an-remove="" title="Remove this section">×</button><div class="an-layout-title">7. Wins &amp; Opportunities fill-in boxes</div><input type="text" data-an-label="" value="Wins &amp; Opportunities fill-in boxes" aria-label="Section title"><div class="an-layout-actions"><button type="button" class="b alt sm" data-an-up="">↑ Move up</button><button type="button" class="b alt sm" data-an-down="" disabled="">↓ Move down</button></div></div></div>
+  <div class="an-layout-add-wrap"><button class="b alt" id="anLayoutAdd" type="button">＋ Add metric or section</button><div id="anLayoutAddMenu" class="an-layout-add-menu" hidden=""><button type="button" class="b alt sm" data-an-add-section="topItemsPage">＋ Top sales items page</button></div></div>
+ </details>
+ <details class="card noprint"><summary>How the Dates and Mappings Work</summary><div class="an-note" id="anNote"></div></details>
+</section>
+
+ <section class="tab tabhide" data-tab="reportbuilder">
+  <h2 class="sec">Report Builder</h2>
+  <div class="card">
+   <div class="cardh"><h3>Choose your report sections</h3><div class="row noprint" style="gap:6px"><button class="b alt sm" id="reportLayoutReset">Reset default layout</button><button class="b primary sm" id="reportLayoutSave">Save layout</button></div></div>
+   <p class="small mut">Turn sections on or off, change their displayed titles, and move them up or down. These settings control the internal Sales Analytics fillable PDF. The client-facing commission report is not changed.</p>
+   <div class="scroll" style="max-height:none"><table class="comm-table" id="tReportLayout"><thead><tr><th>Include</th><th>Section title</th><th>Order</th><th>Move</th></tr></thead><tbody></tbody></table></div>
+   <div class="small mut" style="margin-top:10px">Area sections appear on both the Concessions and Pavilion pages. The top-selling-item section uses the highest net-sales item within each area. Fill-in boxes remain editable in the PDF when the notes section is included.</div>
+  </div>
+ </section>
+
+ <section class="tab tabhide" data-tab="locations">
+  <h2 class="sec">Location Mapping <span class="hint">reusable by Levy entity</span></h2>
+  <div class="card"><div class="cardh"><h3>Physical locations and roll-ups <span class="hint" id="locMapEntity"></span></h3><div class="row noprint" style="gap:6px"><button class="b alt sm" id="locMapAdd">Add location</button><button class="b alt sm" id="locMapReset">Reset unmapped defaults</button><button class="b alt sm" id="locMapExport">Export mappings</button><label class="filepick-label alt sm" for="locMapImport">Import mappings</label><input type="file" id="locMapImport" class="filepick" accept=".json"></div></div>
+   <p class="small mut">Assign each source location a consistent display name and roll-up. These mappings are saved for the current Levy entity and are used by both Sales Analytics and the Commission Estimate. Use <b>Concessions</b>, <b>Pavilion</b>, or another roll-up name; Pavilion/Premium names feed the Pavilion commission area and Concessions names feed Concessions.</p>
+   <div class="scroll" style="max-height:none"><table class="comm-table" id="tLocationMap"></table></div>
+  </div>
+ </section>
+
+ <section class="tab tabhide" data-tab="data">
+ <h2 class="sec">Data &amp; Mapping</h2>
+ <div class="grid2">
+  <div class="card"><h3>Event date <span class="hint">business dates in the export</span></h3><div id="datePick" class="datepick"></div><div id="tsNote" class="small mut" style="margin-top:8px"></div></div>
+  <div class="card"><h3>Source files <span class="hint">kept in this file, fingerprinted</span></h3><div class="scroll" style="max-height:none"><table id="tSrc"></table></div>
+   <div class="row noprint" style="margin-top:10px" id="dropDoc"><label class="filepick-label alt sm" id="addDoc" for="fiDoc">Add supporting document</label><input type="file" id="fiDoc" class="filepick" multiple=""><span class="small mut">Deposit summary, cash count sheet, settlement report — any file type.</span></div></div>
+ </div>
+ <div class="grid2">
+  <div class="card" id="rdrCard"><div class="cardh"><h3>POS export readers <span class="hint">exports mapped once, read automatically after</span></h3><button class="b alt sm noprint" id="rdrX">Export readers</button><label class="filepick-label alt sm noprint" id="rdrI" for="rdrFi">Import readers</label><input type="file" id="rdrFi" class="filepick" accept=".json"></div><div class="scroll" style="max-height:none"><table id="tRdr"></table></div><p class="small mut" style="margin:8px 0 0">Built in: VenueNext F&amp;B Exports, VenueNext SMS 2.0, VisioLab, Square, Amazon JWO, Reserve ERL / S&amp;S, the MSR and the SAP reference. Any other CSV or Excel export can be mapped from Source files with <b>Map as POS export</b>; the reader is saved on this computer and in this close, and can be exported to share with other locations.</p></div>
+  <div class="card" id="promoCard" style="display:none"><div class="cardh"><h3>VenueNext promotions <span class="hint">discounts grouped by promotion — name each once</span></h3></div><div class="scroll" style="max-height:none"><table id="tPromo"></table></div><p class="small mut" style="margin:8px 0 0">VenueNext’s line items carry each discount’s promotion ID, not its name. Name a promotion once and the name is remembered for this location; a name in the export’s user_promotions file is used automatically. The rate is the share of the line taken off.</p></div>
+  <div class="card" id="vouCard"><div class="cardh"><h3>Vouchers &amp; tokens <span class="hint">tenders that post to the balance sheet</span></h3><button class="b sm noprint" id="vouOk">Confirm defaults</button></div><div class="scroll" style="max-height:none"><table id="tVou"></table></div></div>
+  <div class="card"><h3>SAP reference <span class="hint">cost centers and accounts</span></h3><div id="refInfo"></div><p class="small mut" style="margin:8px 0 0">To refresh, drop an SAP Transfers or Adjustments workbook (or the GL Reference report export) on the bar above. The newer reference is kept in saved close-out files and on this computer.</p></div>
+ </div>
+ <div class="card"><h3>POS category mapping <span class="hint" id="mapHint"></span></h3>
+  <div class="scroll" style="max-height:560px"><table id="tMap"></table></div>
+  <p class="small mut" style="margin:8px 0 0">The POS category sets the MSR line — the six-digit code it carries (e.g. “Food - 410000”, a cost account) maps it automatically. VenueNext categories are its <b>menu_categories</b>; the GL code falls back to <b>item_report_rollup</b> when the menu category has none; a disagreement between the two is flagged on Checks &amp; Close. Food Truck categories are treated as Bowl Subcontractors in Sales Analytics and client commission reporting. Items with a SKU starting “SUB” go to Subcontractor whatever their rollup. <b>Non-F&amp;B</b> is for admissions, donations, gift cards and deposits — collected through the POS, booked outside F&amp;B sales.</p></div>
+</section>
+
+<section class="tab tabhide" data-tab="aud">
+ <h2 class="sec">Audit Trail</h2>
+ <div class="card"><h3>Integrity</h3><dl class="integ" id="integ"></dl></div>
+ <div class="card"><h3>Activity log <span class="hint">append-only, saved with the file</span></h3><div class="scroll" style="max-height:620px"><table id="tLog"></table></div></div>
+</section>
+
+</div>
+</div></div>
+<footer><b>Internal and Confidential</b><span>Levy Restaurants at the Rose Bowl Stadium</span></footer>
+<div class="tip" id="tip" style="display: none;"></div>
+<div class="modal" id="cfmBox"><div><h2 class="bb" id="cfmH">Are you sure?</h2><div id="cfmBody" class="small"></div>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b alt" id="cfmNo">Cancel</button><button class="b" id="cfmYes">Confirm</button></div></div></div>
+<div class="modal" id="evBox" role="dialog" aria-modal="true" aria-labelledby="evT"><div><h2 id="evT">Saved Events</h2><input id="evQ" type="search" placeholder="Search by event or location" aria-label="Search saved events"><div id="evList" class="evlist"></div><p class="msg" id="evMsg" role="status"></p><div class="row end"><button class="b alt" type="button" id="evNew">Start a New Event</button><button class="b alt" type="button" data-close>Close</button></div></div></div>
+<div class="modal" id="svBox" role="dialog" aria-modal="true" aria-labelledby="svT"><form id="svForm"><h2 id="svT">Save Event</h2><label>Event Name<input id="svName" type="text" maxlength="160" required></label><label>Event Date<input id="svDate" type="date"></label><p class="small mut" id="svInfo"></p><p class="msg" id="svMsg" role="status"></p><div class="row end"><button class="b alt" type="button" data-close>Cancel</button><button class="b" id="svGo">Save Event</button></div></form></div>
+<script type="application/octet-stream" id="sapRefGz"></script>
